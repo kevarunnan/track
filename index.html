@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Portal</title>
+    <style>
+        /* Mobile Core Reset & Standard Viewport Rules */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body, html { width: 100%; height: 100%; background-color: #111; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
+
+        /* Mobile Device Frame Wrapper Constraint */
+        .mobile-viewport-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            margin: 0 auto;
+            background-color: #000000;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        /* Pure Black Mobile Form Screen */
+        #login-screen {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            display: flex; justify-content: center; align-items: center;
+            background: #000000; z-index: 10; padding: 24px;
+        }
+        .form-container { width: 100%; text-align: left; }
+        .input-group { margin-bottom: 20px; }
+        label { color: #8e8e93; font-size: 0.8rem; display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+        
+        input[type="text"], input[type="tel"] {
+            width: 100%; padding: 15px; background: #1c1c1e; border: 1px solid #2c2c2e;
+            border-radius: 12px; color: #fff; font-size: 1rem; outline: none; transition: 0.2s;
+            font-family: inherit;
+        }
+        input:focus { border-color: #30d158; }
+        
+        .checkbox-group { display: flex; align-items: flex-start; margin: 22px 0; }
+        .checkbox-group input { margin-top: 2px; margin-right: 12px; width: 18px; height: 18px; accent-color: #30d158; }
+        .checkbox-group label { font-size: 0.78rem; color: #8e8e93; line-height: 1.4; }
+        
+        .submit-btn {
+            width: 100%; padding: 16px; background: #ffffff; border: none; border-radius: 12px;
+            color: #000000; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+
+        /* Matrix Canvas Screen */
+        #matrix-screen { 
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0; 
+            background-color: #000000; z-index: 5; display: none; 
+        }
+        
+        /* Compact 40% Background Custom Asset Size */
+        .matrix-bg-overlay {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            background-image: url('https://cdn.imageurlgenerator.com/uploads/d55691a9-5fa7-4bbe-a320-cc0022e9d48e.png');
+            background-size: 40% auto;
+            background-position: center; background-repeat: no-repeat;
+            opacity: 0.12; z-index: 1;
+        }
+
+        .matrix-content { position: relative; width: 100%; height: 100%; z-index: 2; }
+
+        /* Condensed High Intensity Rain Fall Variables */
+        .falling-name {
+            position: absolute; color: #00ff00; font-weight: bold; white-space: nowrap; user-select: none;
+            text-shadow: 0 0 5px #00ff00, 0 0 8px #00ff00; animation: fall linear forwards;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-80px); opacity: 0; }
+            10% { opacity: 1; }
+            100% { transform: translateY(105vh); opacity: 0; }
+        }
+
+        /* Red Alert Mobile Specific Pop-up Wrapper */
+        #hacked-popup {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 88%; padding: 35px 20px; background-color: #ff3b30;
+            color: #fff; border-radius: 16px; text-align: center;
+            box-shadow: 0 0 35px rgba(255, 59, 48, 0.6); z-index: 20; display: none;
+            animation: blink 0.3s infinite alternate;
+        }
+        #hacked-popup h1 { font-size: 1.5rem; font-family: 'Impact', 'Arial Black', sans-serif; margin-bottom: 10px; letter-spacing: 0.5px; }
+        #hacked-popup p { font-size: 0.95rem; opacity: 0.9; font-weight: 500; }
+        @keyframes blink {
+            0% { background-color: #ff3b30; box-shadow: 0 0 35px rgba(255, 59, 48, 0.6); }
+            100% { background-color: #000000; border: 2px solid #ff3b30; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-audio" src="https://iqr.im/6UvnnPI" loop crossorigin="anonymous"></audio>
+
+    <div class="mobile-viewport-container">
+
+        <div id="login-screen">
+            <div class="form-container">
+                <form id="prank-form" onsubmit="startPrank(event)">
+                    <div class="input-group">
+                        <label for="username">Name</label>
+                        <input type="text" id="username" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" pattern="[0-9]{10}" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="city">City</label>
+                        <input type="text" id="city" required autocomplete="off">
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="terms" required>
+                        <label for="terms">I accept the terms and conditions and privacy policy.</label>
+                    </div>
+                    <button type="submit" class="submit-btn">Enter</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="matrix-screen">
+            <div class="matrix-bg-overlay"></div>
+            <div class="matrix-content" id="matrix-elements-container"></div>
+        </div>
+
+        <div id="hacked-popup">
+            <h1>YOUR PHONE IS HACKED</h1>
+            <p>System data transfer in progress... ☠️</p>
+        </div>
+
+    </div>
+
+    <script>
+        const fonts = ['Courier New', 'Impact', 'Arial Black', 'Trebuchet MS', 'Monospace', 'sans-serif'];
+        let prankActive = false;
+
+        function startPrank(event) {
+            event.preventDefault(); 
+            prankActive = true;
+            
+            // ⚡ STEP 1: Direct High-Priority Audio Execution Stream Trigger
+            const audio = document.getElementById('bg-audio');
+            audio.play().catch(err => console.log("Audio pipeline interaction lock active:", err));
+
+            const name = document.getElementById('username').value;
+            
+            // STEP 2: Transition UI View States
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('matrix-screen').style.display = 'block';
+
+            // High Density Cascade Flow Loop execution at standard 25ms frequency
+            setInterval(() => { 
+                createFallingName(name); 
+            }, 25); 
+
+            // Red screen hack warning system trigger hardlocked at 4 seconds
+            setTimeout(() => {
+                document.getElementById('hacked-popup').style.display = 'block';
+            }, 4000);
+        }
+
+        function createFallingName(text) {
+            const container = document.getElementById('matrix-elements-container');
+            const el = document.createElement('div');
+            el.classList.add('falling-name');
+            el.innerText = text;
+            
+            const randomFont = fonts[Math.floor(Math.random() * fonts.length)];
+            const randomSize = Math.floor(Math.random() * (30 - 13) + 13); 
+            const randomLeft = Math.random() * 85; 
+            const randomDuration = Math.random() * (2.0 - 0.9) + 0.9; 
+
+            el.style.fontFamily = randomFont; 
+            el.style.fontSize = randomSize + 'px';
+            el.style.left = randomLeft + '%'; 
+            el.style.animationDuration = randomDuration + 's';
+
+            container.appendChild(el);
+
+            // Re-evaluating fallback trigger states inside cascade execution cycles
+            const globalAudio = document.getElementById('bg-audio');
+            if (prankActive && globalAudio.paused) {
+                globalAudio.play().catch(e => {});
+            }
+
+            setTimeout(() => { el.remove(); }, randomDuration * 1000);
+        }
+    </script>
+</body>
+</html>
